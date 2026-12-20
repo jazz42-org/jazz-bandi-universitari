@@ -1,6 +1,6 @@
 // JazzBandoUniversitario · interfaccia. Nessuna dipendenza.
 // Dati: webhook n8n (sempre aggiornato); se non risponde, la copia locale data/bandi.js.
-const FONTE_LIVE = ''; // indirizzo del tuo webhook n8n; vuoto = solo la copia in data/
+const FONTE_LIVE = 'dati'; // lo serve pubblica/default.conf.template, che chiede i bandi a n8n; se non c'è, resta la copia in data/
 const REGIONI = ['Piemonte', "Valle d'Aosta", 'Lombardia', 'Trentino-Alto Adige', 'Veneto', 'Friuli-Venezia Giulia', 'Liguria', 'Emilia-Romagna', 'Toscana', 'Umbria', 'Marche', 'Lazio', 'Abruzzo', 'Molise', 'Campania', 'Puglia', 'Basilicata', 'Calabria', 'Sicilia', 'Sardegna'];
 const ENTI = 'Enti di ricerca e AFAM';
 const FAMIGLIE = [
@@ -21,7 +21,7 @@ const linkSicuro = u => /^https?:\/\//i.test(u || '') ? u : null;
 const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
 const giorni = d => Math.round((Date.parse(d) - Date.parse(oggi)) / 86400000);
 const dataIt = d => d ? d.split('-').reverse().join('/') : '';
-const numero = n => n.toLocaleString('it-IT');
+const numero = n => n.toLocaleString('it-IT', { useGrouping: 'always' });
 const ICONE = {
   esterno: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
   chiudi: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -259,7 +259,7 @@ function disegnaMappa() {
 function timbro(b) {
   const g = giorni(b.scadenza);
   const testo = g === 0 ? '<b>oggi</b>' : g === 1 ? '<b>1</b><small>giorno</small>' : `<b>${g}</b><small>giorni</small>`;
-  return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza).slice(0, 5)}</small></span>`;
+  return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza)}</small></span>`;
 }
 // il numero di scheda solo quando è corto e leggibile (gli id degli albi sono indirizzi interi)
 const protocollo = b => { const n = String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''); return `<b>${esc(b.fonte)}</b>` + (b.id.startsWith('albo-') || n.length > 24 ? '' : `, scheda ${esc(n)}`); };

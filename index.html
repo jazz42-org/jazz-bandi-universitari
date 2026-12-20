@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JazzBandoUniversitario · tutti i bandi universitari aperti in Italia</title>
+<title>Bandi universitari aperti in Italia | JazzBandoUniversitario</title>
 <meta name="description" content="Strumento gratuito: i bandi aperti di tutte le università italiane (dottorati, post-doc, contratti di ricerca, RTT, docenza, tutorato) in un solo posto, filtrabili per tipo, regione, ateneo e area.">
+<link rel="canonical" href="https://jazz42.org/bandi/">
+<meta property="og:type" content="website"><meta property="og:locale" content="it_IT"><meta property="og:site_name" content="JazzBandoUniversitario">
+<meta property="og:title" content="Bandi universitari aperti in Italia"><meta property="og:description" content="Dottorati, ricerca, docenza e tutorato di tutte le università italiane in un solo posto. Gratis, senza account."><meta property="og:url" content="https://jazz42.org/bandi/">
+<meta property="og:image" content="https://jazz42.org/bandi/assets/copertine/bando.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -20,13 +24,12 @@
 </svg>
 <div class="guscio">
 <aside class="barra" aria-label="Famiglia Jazz42">
-  <a class="marchio" href="./" aria-label="Jazz, Bando Universitario: torna all'inizio"><svg class="disco-marchio" aria-hidden="true"><use href="#disco"/></svg><span>Jazz <span class="marchio-app">Bando Universitario</span></span></a>
+  <a class="marchio" href="https://jazz42.org/" title="Vai alla home di Jazz42"><svg class="disco-marchio" aria-hidden="true"><use href="#disco"/></svg><span>Jazz42 <span class="marchio-app">Bando Universitario</span></span></a>
   <details class="menu" id="menu" open>
     <summary>Menu</summary>
-    <ul class="app-elenco" aria-label="App della famiglia Jazz42">
+    <ul class="app-elenco" aria-label="Le app">
       <li><a class="app-voce" href="./" aria-current="page"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>Bando Universitario<small>JAZZ 001</small></span></a></li>
-      <li><span class="app-voce futura"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>CRM<small>JAZZ 002 · presto</small></span></span></li>
-      <li><span class="app-voce futura"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>Grant<small>JAZZ 003 · presto</small></span></span></li>
+      <li><a class="app-voce" href="https://jazz42.org/concorsi/"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>Concorsi<small>JAZZ 004</small></span></a></li>
     </ul>
     <nav class="barra-nav" aria-label="In questa app">
       <a href="#elenco">Tutti i bandi</a>
@@ -39,6 +42,7 @@
 </aside>
 <div class="app">
 <header class="testata">
+  <div class="copertina" aria-hidden="true"><img src="assets/copertine/bando.webp" width="572" height="572" alt=""></div>
   <div class="testata-dentro">
     <div>
       <h1 class="titolo-vista">Bandi universitari aperti</h1>
@@ -59,7 +63,7 @@
     <div class="famiglie" id="famiglie" aria-label="Tipo di bando"></div>
     <div class="gruppi">
     <fieldset class="gruppo">
-      <legend>Dove</legend>
+      <legend class="vh">Dove</legend>
       <label class="campo">Regione<select id="f-regione"></select></label>
       <div class="campo combo" data-combo="ateneo">
         <label for="f-ateneo">Ateneo</label>
@@ -80,7 +84,7 @@
       </div>
     </fieldset>
     <fieldset class="gruppo">
-      <legend>Disciplina</legend>
+      <legend class="vh">Disciplina</legend>
       <label class="campo">Area scientifica<select id="f-area"></select></label>
       <div class="campo combo" data-combo="gsd">
         <label for="f-gsd">Settore concorsuale (GSD)</label>

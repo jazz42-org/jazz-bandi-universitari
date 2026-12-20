@@ -116,9 +116,7 @@ button, input, select { font: inherit; color: inherit; }
 .chip[aria-pressed="true"] .n { color: var(--su-blu-2); }
 .chip:disabled { background: var(--carta); border-style: dashed; color: var(--inchiostro-2); cursor: not-allowed; }
 .gruppi { display: grid; gap: var(--s3); }
-.gruppo { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 96px repeat(3, minmax(0, 1fr)); gap: var(--s3); align-items: start; min-width: 0; }
-/* legend flottante = elemento normale della griglia: fa da etichetta di riga */
-.gruppo legend { float: left; padding: 26px 0 0; font-weight: 600; color: var(--inchiostro); }
+.gruppo { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3) var(--s4); align-items: start; min-width: 0; }
 .campo-nota { font-size: var(--t-xs); font-weight: 400; color: var(--inchiostro-2); line-height: 1.3; }
 .filtri-dentro > .azzera { justify-self: end; }
 .apri-filtri, .foglio-testa, .foglio-piede { display: none; }
@@ -271,7 +269,6 @@ mark { background: var(--evidenza); color: inherit; border-radius: 2px; padding:
   .filtri-aperti .foglio-piede { display: block; padding: var(--s3) var(--s4); border-top: 1px solid var(--filetto); }
   .foglio-piede .primario { width: 100%; min-height: 48px; }
   .gruppo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .gruppo legend { grid-column: 1 / -1; padding: 0; }
   .corpo { grid-template-columns: 1fr; padding: var(--s4); }
   .lato { position: static; order: -1; }
   .mappa-box { display: none; }
@@ -291,3 +288,15 @@ mark { background: var(--evidenza); color: inherit; border-radius: 2px; padding:
 .chip[aria-pressed="true"]:active, .primario:active, .chiudi:active { background: var(--blu-notte); }
 .altri[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Come JazzConcorsi ---------- */
+.disco-app, .disco-marchio { color: var(--cornice); }
+.copertina { display: flex; justify-content: flex-end; height: 120px; overflow: hidden; background-color: var(--cornice); background-image: var(--grana), var(--solchi); }
+.copertina img { width: 420px; max-width: 70%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+.titolo { font-size: 1rem; }
+.timbro small { line-height: 1.25; }
+@media (max-width: 900px) {
+  .copertina { height: 70px; }
+  .riga { grid-template-columns: 92px minmax(0, 1fr); }
+}
+@media (max-width: 360px) { .marchio-app { display: none; } }
