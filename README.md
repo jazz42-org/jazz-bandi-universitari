@@ -1,6 +1,10 @@
+<img src="assets/favicon.svg" width="96" height="96" alt="Logo di Jazz42: un disco in vinile">
+
 # JazzBandoUniversitario
 
 JazzBandoUniversitario raccoglie in un solo posto i bandi aperti di tutte le università italiane: dottorati, post-doc, contratti di ricerca, RTT, docenza, tutorato e altro. Si filtra per tipo, regione (anche dalla mappa), ateneo, area e dipartimento. I bandi scaduti spariscono da soli. È gratuito, open source e non serve un account.
+
+Il sito è online: **[jazz42.org/bandi](https://jazz42.org/bandi/)**.
 
 ## Come funziona
 
