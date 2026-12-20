@@ -26,7 +26,9 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 
 ## Usarlo
 
-- **Sito**: apri `index.html` (funziona anche con doppio clic, senza server). Mostra subito la copia locale, poi carica i dati live da n8n.
+- **Sito**: apri `index.html` (funziona anche con doppio clic, senza server). Carica i dati live da n8n; se non rispondono usa la copia locale.
+- **Domande guidate**: `inizia/index.html`, cinque domande sempre a scelta. Il titolo di studio si ricava dal tipo di bando: è una prima selezione, non una verifica dei requisiti.
+- **Pagine per i motori di ricerca**: `node genera.js dati.json sito` crea una pagina per tipo, regione, area e ateneo, le guide e la sitemap. Servono solo online. `node prova-sito.js` controlla quiz e pagine.
 - **Aggiornare la copia locale e mandare PICA a n8n**: `node scraper/aggiorna.js --invia` (richiede Node 18+ e, in `.env` il token e `JAZZBANDO_N8N`, cioè l’indirizzo del tuo webhook).
 - **Aggiornare gli elenchi dei filtri** (settori concorsuali GSD, SSD e dipartimenti): `node scraper/riferimenti.js`. Fonti: cercauniversita.mur.gov.it per i settori 2024, IndicePA (open data CC BY 4.0) per i dipartimenti degli atenei statali. Cambiano di rado: basta rilanciarlo ogni qualche mese.
 - **Leggere i PDF dei bandi** senza tipo o senza settore: `aggiorna.js` apre il PDF (o la pagina del bando e il suo primo allegato) in memoria, senza salvarlo, e lo converte in testo con [anydoc](https://github.com/firecrawl/anydoc) di Firecrawl. Se è una scansione, l'OCR passa da Firecrawl Parse (`ocr: 'hosted'`, gratuito senza account; con `FIRECRAWL_API_KEY` i limiti sono più alti), al massimo 60 per giro. Ne ricava tipo, SSD, dipartimento e area, mai sovrascrivendo i dati già noti. `--pdf N` limita i bandi letti per giro (default 300); le letture restano in `scraper/.cache-pdf.json` e con `--invia` vanno anche a n8n. Prima volta: `npm install`.
@@ -41,7 +43,7 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 1. Lancia `node n8n/build-workflow.js`: genera `n8n/workflow.json` dal codice in `scraper/core.js`.
 2. Importa il file in n8n (*Import from file*). Crea una credenziale *Header Auth* con nome `x-jazzbando-token` e un valore segreto, poi assegnala ai webhook `jazzbando-aggiorna` e `jazzbando-ingest`.
 3. Attiva il workflow. Chiama `GET /webhook/jazzbando-aggiorna`, con l'header, per la prima raccolta.
-4. In `app.js` imposta `FONTE_LIVE` sull'URL del tuo `GET /webhook/jazzbando`.
+4. In `pagina.js` imposta `FONTE_LIVE` sull'URL del tuo `GET /webhook/jazzbando`.
 
 ## File
 
@@ -53,7 +55,9 @@ I bandi presenti su più fonti vengono uniti quando coincidono ateneo, scadenza,
 | `scraper/ssd-2015-2024.json` | conversione dei settori vecchi (2015) nei nuovi (2024) |
 | `scraper/riferimenti.js` | elenchi per i filtri: GSD, SSD, dipartimenti (scrive `data/riferimenti.js`) |
 | `n8n/build-workflow.js` | genera il workflow n8n |
-| `index.html` · `style.css` · `app.js` | il sito, senza build |
+| `index.html` · `style.css` · `app.js` · `pagina.js` · `comune.js` | il sito, senza build |
+| `inizia/` · `inizia.js` · `domande.js` | domande guidate: pagina, percorso, regole |
+| `genera.js` · `guide.js` · `pubblica/genera.sh` | pagine statiche per il sito online |
 | `data/bandi.js` | copia offline dei bandi |
 
 ## Limiti noti

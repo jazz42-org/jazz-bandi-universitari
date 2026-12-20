@@ -1,8 +1,6 @@
 // JazzBandoUniversitario · interfaccia. Nessuna dipendenza.
-// Dati: webhook n8n (sempre aggiornato); se non risponde, la copia locale data/bandi.js.
-const FONTE_LIVE = 'dati'; // lo serve pubblica/default.conf.template, che chiede i bandi a n8n; se non c'è, resta la copia in data/
+// Prima di questo file vanno caricati comune.js e pagina.js.
 const REGIONI = ['Piemonte', "Valle d'Aosta", 'Lombardia', 'Trentino-Alto Adige', 'Veneto', 'Friuli-Venezia Giulia', 'Liguria', 'Emilia-Romagna', 'Toscana', 'Umbria', 'Marche', 'Lazio', 'Abruzzo', 'Molise', 'Campania', 'Puglia', 'Basilicata', 'Calabria', 'Sicilia', 'Sardegna'];
-const ENTI = 'Enti di ricerca e AFAM';
 const FAMIGLIE = [
   ['Dottorato', ['Dottorato']],
   ['Ricerca', ['Post-doc', 'Contratto di ricerca', 'Incarico di ricerca', 'Assegno di ricerca', 'Borsa di ricerca']],
@@ -14,63 +12,16 @@ const PASSO = 50;
 // Spostamenti (px della mappa) dove il centro del riquadro cade fuori dalla regione.
 const CENTRI = { Campania: [-8, 6], Puglia: [10, -12], Calabria: [6, 10], Lazio: [-6, 0], Liguria: [0, -10], Toscana: [-6, 0], Friuli: [0, 0], 'Emilia-Romagna': [0, -4], Sicilia: [8, 6], Marche: [4, 0] };
 
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const linkSicuro = u => /^https?:\/\//i.test(u || '') ? u : null;
-const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
-const giorni = d => Math.round((Date.parse(d) - Date.parse(oggi)) / 86400000);
-const dataIt = d => d ? d.split('-').reverse().join('/') : '';
-const numero = n => n.toLocaleString('it-IT', { useGrouping: 'always' });
-const ICONE = {
-  esterno: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
-  chiudi: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  x: '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true" style="width:.9em;height:.9em"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-};
-
 let BANDI = [];
 const stato = { q: '', tipi: new Set(), regione: '', ateneo: '', area: '', dip: '', gsd: '', ssd: '', ordine: 'scadenza', mostra: PASSO, aperto: '' };
 const FILTRI = ['regione', 'ateneo', 'dip', 'area', 'gsd', 'ssd'];
 
-// Elenchi ufficiali (data/riferimenti.js): settori 2024 dal MUR, dipartimenti degli atenei statali da IndicePA.
-const RIF = window.JAZZBANDO_RIF || { aree: {}, gsd: {}, ssd: {}, vecchi: {}, dipartimenti: {} };
-const GSD_DA_SSD = Object.fromEntries(Object.keys(RIF.gsd).map(g => [g.slice(3), g])); // "IINF-05" → "09/IINF-05"
-const areaDiGsd = g => RIF.aree[+g.slice(0, 2)] || '';
-const VUOTE = ['di', 'del', 'della', 'dell', 'delle', 'dei', 'degli', 'ed', 'per', 'con', 'dipartimento'];
-const paroleDip = s => norm(s).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !VUOTE.includes(w));
 // Un bando è del dipartimento scelto se ne contiene il nome o tutte le sue parole significative.
 function dipCombacia(b, scelto) {
   if (!b.dipartimento) return false;
   if (norm(b.dipartimento).includes(norm(scelto))) return true;
   const p = paroleDip(scelto);
   return p.length > 0 && p.every(w => b._dipP.has(w));
-}
-
-// ---------- Dati ----------
-// Prima la copia locale (subito a schermo), poi i dati live di n8n la sostituiscono.
-async function caricaLive() {
-  if (!FONTE_LIVE) throw new Error('nessuna fonte live');
-  const r = await fetch(FONTE_LIVE, { signal: AbortSignal.timeout(15000) });
-  if (!r.ok) throw new Error(r.status);
-  const j = await r.json();
-  if (!Array.isArray(j.bandi) || !j.bandi.length) throw new Error('vuoto');
-  return j;
-}
-
-function prepara(lista) {
-  return lista
-    .filter(b => b.scadenza && b.scadenza >= oggi) // gli scaduti non si mostrano mai
-    .map(b => {
-      const gsd = new Set((`${b.titolo} ${b.descrizione || ''}`.match(/\b\d{2}\/[A-Z]{4}-\d{2}\b/g) || []).filter(g => RIF.gsd[g]));
-      // settori vecchi (es. SECS-P/01) tradotti nei nuovi: così il bando compare nei filtri GSD e SSD
-      const _ssd = [...new Set((b.ssd || []).flatMap(x => RIF.vecchi?.[x] || [x]))];
-      for (const x of _ssd) if (GSD_DA_SSD[x.slice(0, 7)]) gsd.add(GSD_DA_SSD[x.slice(0, 7)]);
-      const _gsd = [...gsd];
-      const area = b.area || (_gsd.length ? areaDiGsd(_gsd[0]) : null);
-      const nomi = [..._gsd.map(g => RIF.gsd[g]), ..._ssd.map(x => RIF.ssd[x] || '')];
-      return { ...b, regione: b.regione || ENTI, area, _gsd, _ssd, _dipP: new Set(paroleDip(b.dipartimento)),
-        _t: norm([b.titolo, b.ateneo, b.dipartimento, area, b.tipo, b.referente, (b.ssd || []).join(' '), _ssd.join(' '), _gsd.join(' '), nomi.join(' '), b.descrizione].join(' ')) };
-    });
 }
 
 // ---------- Stato nell'indirizzo (link condivisibili) ----------
@@ -256,11 +207,6 @@ function disegnaMappa() {
   $('#enti').innerHTML = e ? `<button type="button" class="chip" data-regione="${esc(ENTI)}" aria-pressed="${stato.regione === ENTI}">${ENTI} <span class="n">${numero(e)}</span></button>` : '';
 }
 
-function timbro(b) {
-  const g = giorni(b.scadenza);
-  const testo = g === 0 ? '<b>oggi</b>' : g === 1 ? '<b>1</b><small>giorno</small>' : `<b>${g}</b><small>giorni</small>`;
-  return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza)}</small></span>`;
-}
 // il numero di scheda solo quando è corto e leggibile (gli id degli albi sono indirizzi interi)
 const protocollo = b => { const n = String(b.id).replace(/^(mur-[a-z]+|pica|bu)-/, ''); return `<b>${esc(b.fonte)}</b>` + (b.id.startsWith('albo-') || n.length > 24 ? '' : `, scheda ${esc(n)}`); };
 // Evidenzia le parole cercate ignorando maiuscole e accenti (stessa norm della ricerca).
@@ -360,6 +306,7 @@ function disegnaDettaglio() {
 }
 
 function aggiorna({ elenco = true } = {}) {
+  if (!BANDI.length) return; // dati in arrivo: resta l'elenco già nella pagina
   scriviHash();
   disegnaChip();
   disegnaSelettori();
@@ -380,13 +327,13 @@ function chiudi() {
   aggiorna();
   document.querySelector(`.riga[data-id="${CSS.escape(id)}"]`)?.focus();
 }
-// Su telefono i filtri sono un pannello dal basso (vedi style.css, .filtri-aperti)
+// Su computer i filtri si aprono sotto la testata; su telefono sono un pannello dal basso (style.css, .filtri-aperti)
 function pannelloFiltri(apri) {
   const f = $('#filtri');
   document.body.classList.toggle('filtri-aperti', apri);
   $('#apri-filtri').setAttribute('aria-expanded', apri);
-  if (apri) { f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.querySelector('.chiudi-filtri').focus(); }
-  else { f.removeAttribute('role'); f.removeAttribute('aria-modal'); $('#apri-filtri').focus(); }
+  if (apri && stretto.matches) { f.setAttribute('role', 'dialog'); f.setAttribute('aria-modal', 'true'); f.querySelector('.chiudi-filtri').focus(); }
+  else { f.removeAttribute('role'); f.removeAttribute('aria-modal'); if (!apri) $('#apri-filtri').focus(); }
 }
 function filtra(fn) { fn(); stato.mostra = PASSO; aggiorna(); }
 function azzera() { filtra(() => { stato.q = ''; for (const k of FILTRI) stato[k] = ''; stato.tipi.clear(); }); }
@@ -404,7 +351,7 @@ function eventi() {
     else if ('azzera' in el.dataset || el.id === 'azzera') azzera();
     else if ('togliDisciplina' in el.dataset) filtra(() => { stato.area = ''; stato.gsd = ''; stato.ssd = ''; });
     else if ('chiudi' in el.dataset) chiudi();
-    else if (el.classList.contains('riga')) apri(el.dataset.id);
+    else if (el.classList.contains('riga')) { e.preventDefault(); apri(el.dataset.id); }
     else if (el.id === 'altri') { stato.mostra += PASSO; disegnaElenco(); }
     else if ('vaiMappa' in el.dataset) { const m = $('#mappa-box'); if (getComputedStyle(m).display === 'none') { m.classList.add('aperta'); $('#mostra-mappa').setAttribute('aria-expanded', true); } chiudi(); if (stretto.matches) $('#menu').open = false; }
     else if (el.id === 'mostra-mappa') { const m = $('#mappa-box'); const on = m.classList.toggle('aperta'); el.setAttribute('aria-expanded', on); }
@@ -412,7 +359,7 @@ function eventi() {
   $('#f-regione').addEventListener('change', e => filtra(() => { stato.regione = e.target.value; }));
   $('#f-area').addEventListener('change', e => filtra(() => { stato.area = e.target.value; if (stato.gsd && areaDiGsd(stato.gsd) !== stato.area && stato.area) { stato.gsd = ''; stato.ssd = ''; } }));
   $('#azzera').addEventListener('click', azzera);
-  $('#apri-filtri').addEventListener('click', () => pannelloFiltri(true));
+  $('#apri-filtri').addEventListener('click', () => pannelloFiltri(!document.body.classList.contains('filtri-aperti')));
   for (const b of document.querySelectorAll('[data-chiudi-filtri]')) b.addEventListener('click', () => pannelloFiltri(false));
   creaCombo('ateneo', false);
   creaCombo('dip', true);
@@ -439,41 +386,17 @@ function quando(iso) {
   return g === oggi ? `oggi alle ${ora}` : `il ${dataIt(g)} alle ${ora}`;
 }
 
-const stretto = matchMedia('(max-width: 900px)');
 (async () => {
   for (const p of document.querySelectorAll('#mappa path[id]')) { p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button'); p.append(document.createElementNS('http://www.w3.org/2000/svg', 'title')); }
-  // su telefono il menu della famiglia Jazz42 parte chiuso
-  if (stretto.matches) $('#menu').open = false;
   leggiHash();
   eventi();
-  const mostra = (dati, nota) => {
-    BANDI = prepara(dati.bandi || []);
-    $('#stato-dati').innerHTML = `<strong>${numero(BANDI.length)} bandi aperti</strong> in tutta Italia, aggiornati ${quando(dati.aggiornato)}${nota}`;
+  try {
+    const { dati, copia } = await caricaDati();
+    BANDI = prepara(dati.bandi);
+    $('#stato-dati').innerHTML = `<strong>${numero(BANDI.length)} bandi aperti</strong> in tutta Italia, aggiornati ${quando(dati.aggiornato)}${copia ? '. Copia locale: il servizio live non risponde' : ''}`;
     aggiorna();
-  };
-  const copia = window.JAZZBANDO_SNAPSHOT;
-  if (copia?.bandi?.length) mostra(copia, '. Copia locale, cerco i dati più recenti…');
-  try { mostra(await caricaLive(), ''); }
-  catch {
-    if (copia?.bandi?.length) mostra(copia, '. Copia locale: il servizio live non risponde');
-    else {
-      $('#stato-dati').textContent = 'Non riesco a caricare i bandi. Controlla la connessione e ricarica la pagina.';
-      $('#elenco').innerHTML = '<li class="vuoto"><strong>Bandi non disponibili</strong>Né il servizio live né la copia locale rispondono.</li>';
-    }
+  } catch {
+    $('#stato-dati').textContent = 'Non riesco a caricare i bandi. Controlla la connessione e ricarica la pagina.';
+    $('#elenco').innerHTML = '<li class="vuoto"><strong>Bandi non disponibili</strong>Né il servizio live né la copia locale rispondono.</li>';
   }
 })();
-
-// Tema chiaro o scuro: il chiaro è il default, la scelta resta salvata (chiave condivisa dalle app Jazz)
-const bottoneTema = document.querySelector('.tema');
-function tema(t) {
-  document.documentElement.dataset.tema = t;
-  const testo = `Passa al tema ${t === 'scuro' ? 'chiaro' : 'scuro'}`;
-  bottoneTema.setAttribute('aria-label', testo);
-  bottoneTema.title = testo;
-}
-tema(document.documentElement.dataset.tema || 'chiaro');
-bottoneTema.addEventListener('click', () => {
-  const t = document.documentElement.dataset.tema === 'scuro' ? 'chiaro' : 'scuro';
-  tema(t);
-  localStorage.setItem('jazz-tema', t);
-});

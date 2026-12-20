@@ -32,10 +32,12 @@
       <li><a class="app-voce" href="https://jazz42.org/concorsi/"><svg class="disco-app" aria-hidden="true"><use href="#disco"/></svg><span>Concorsi<small>JAZZ 004</small></span></a></li>
     </ul>
     <nav class="barra-nav" aria-label="In questa app">
+      <a href="inizia/index.html">Trova quelli per te</a>
       <a href="#elenco">Tutti i bandi</a>
       <a href="#mappa-box" data-vai-mappa>Mappa per regione</a>
       <a href="#piede">Fonti e licenze</a>
     </nav>
+    <a class="altri-strumenti" href="https://jazz42.org/#app">Altri strumenti open source</a>
     <button type="button" class="tema" aria-label="Passa al tema scuro" title="Passa al tema scuro"><svg class="luna" viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg><svg class="sole" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6 16 16M4 16l1.4-1.4M14.6 5.4 16 4"/></svg></button>
   </details>
   <p class="barra-piede">Gratis, senza account</p>
@@ -47,6 +49,7 @@
     <div>
       <h1 class="titolo-vista">Bandi universitari aperti</h1>
       <p class="stato-dati" id="stato-dati" aria-live="polite">Carico i bandi aperti…</p>
+      <a class="primario invito" href="inizia/index.html">Trova quelli per te</a>
     </div>
     <form class="cerca" id="cerca" role="search">
       <label class="vh" for="q">Cerca nei bandi</label>
@@ -156,6 +159,14 @@
   </aside>
 </main>
 
+<!-- sfoglia: genera.js mette qui i link alle pagine per tipo, regione, area e ateneo -->
+<section class="fascia" aria-labelledby="fascia-t">
+  <div>
+    <h2 id="fascia-t">Altri strumenti open source di Jazz42</h2>
+    <p>Gratis e senza account. Per esempio <a href="https://jazz42.org/concorsi/">JazzConcorsi</a>, per cercare i concorsi pubblici aperti.</p>
+  </div>
+  <div class="fascia-azioni"><a class="primario" href="https://jazz42.org/#app">Vedi tutti gli strumenti</a><a class="secondario" href="https://jazz42.org/chiamata.html">Raccontaci cosa ti serve</a></div>
+</section>
 <footer class="piede" id="piede">
   <div class="piede-dentro">
     <p><strong>JazzBandoUniversitario</strong> è uno strumento gratuito. Raccoglie in automatico i bandi dal portale bandi del MUR, dalle piattaforme PICA Cineca degli atenei e da bandiuniversita.it e dagli albi online di oltre 90 atenei, dalle pagine dei dottorati e dai siti dei dipartimenti. I bandi scaduti spariscono da soli.</p>
@@ -166,7 +177,8 @@
 </div>
 </div>
 <script src="data/riferimenti.js"></script>
-<script src="data/bandi.js"></script>
+<script src="comune.js"></script>
+<script src="pagina.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
