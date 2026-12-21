@@ -331,5 +331,7 @@ Due voci, Chiaro e Scuro, in una pillola nella barra alta (o in alto a destra ne
 | JAZZ 001 | JazzBandoUniversitario | Copertina: tocco, libro, colonna. Viste: tabella dei bandi, mappa d'Italia per regione (scala di blu dalla tinta al Notte); urgente solo per scadenze entro 7 giorni; sito statico, senza account. |
 | JAZZ 002 | JazzCRM | Copertina: schede contatto, telefono, strette di mano. Righe dense da 34px; stati vinto (fatto), perso (urgente), in ritardo (attenzione); vista a colonne (board) per la pipeline. |
 | JAZZ 003 | JazzGrant | Copertina: stelle europee, sigillo, cartella. Bandi europei, scadenze e partner; urgente per scadenze vicine, attenzione per documenti mancanti; vista calendario. |
+| JAZZ 004 | JazzConcorsi | Copertina: penna stilografica, foglio d'esame, timbro. Elenco e mappa come JAZZ 001, una pagina statica per concorso; urgente entro 7 giorni, attenzione per le scadenze da controllare; sito statico, senza account. |
+| JAZZ 005 | JazzIncentivi | Copertina: fabbrica, ingranaggio, lampadina. Elenco e mappa come JAZZ 004, una pagina statica per bando; attenzione per i bandi forse chiusi e per i 31 dicembre; sito statico, senza account. |
 
-Una nuova app prende il numero libero successivo (JAZZ 004), una copertina e una riga in questa tabella.
+Una nuova app prende il numero libero successivo (JAZZ 006), una copertina e una riga in questa tabella.
