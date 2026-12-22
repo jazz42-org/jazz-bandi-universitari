@@ -26,12 +26,14 @@ server {
     proxy_cache_background_update on;
     proxy_hide_header Content-Security-Policy;
     proxy_hide_header Access-Control-Allow-Origin;
+    proxy_hide_header Strict-Transport-Security;   # la regola di n8n (10 anni, sottodomini) non vale per jazz42.org
   }
   location /bandi/ {
     alias /srv/;
     index index.html;
     add_header Cache-Control "no-cache";   # il browser richiede sempre se c'è una versione nuova
     add_header X-Content-Type-Options nosniff;
+    add_header Strict-Transport-Security "max-age=31536000";   # solo https per un anno, sottodomini esclusi
   }
   location / { return 404; }
 }
