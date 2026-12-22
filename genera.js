@@ -6,6 +6,7 @@ const [, , FILE, USCITA = 'sito'] = process.argv;
 globalThis.window = globalThis;
 require('./data/riferimenti.js');
 const { ENTI, RIF, esc, norm, oggi, dataIt, numero, prepara, rigaLink } = require('./comune.js');
+const taglia = (s, n) => s.length <= n ? s : s.slice(0, n + 1).replace(/[\s,;:(–-]+\S*$/, '') + '…'; // come in jazz-concorsi/lib.js
 const guide = require('./guide.js');
 const BASE = 'https://jazz42.org/bandi/', PER_PAGINA = 100;
 const dati = JSON.parse(fs.readFileSync(FILE, 'utf8'));
@@ -54,8 +55,8 @@ function pagina(percorso, { titolo, descrizione, genitore = [], corpo, indice = 
   let h = unaVolta(modello, '<a href="index.html" aria-current="page">Trova quelli per te</a>', '<a href="../inizia/">Trova quelli per te</a>');
   h = unaVolta(h, '\n<script src="../domande.js"></script>\n<script src="../inizia.js"></script>', '');
   h = h.replace(/(href|src|data-radice)="\.\.\//g, `$1="${su}`)
-    .replace(/<title>.*<\/title>/, () => `<title>${esc(titolo)} | JazzBandoUniversitario</title>`)
-    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, a) => a + esc(descrizione))
+    .replace(/<title>.*<\/title>/, () => `<title>${esc(titolo)} | Jazz42</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, a) => a + esc(taglia(descrizione, 155)))
     .replace(/(<meta property="og:title" content=")[^"]*/, (_, a) => a + esc(titolo))
     .replace(/((?:rel="canonical" href|property="og:url" content)=")[^"]*/g, (_, a) => a + BASE + percorso);
   h = unaVolta(h, '</head>', `${indice ? '' : '<meta name="robots" content="noindex">\n'}<script type="application/ld+json">${JSON.stringify(json).replace(/</g, '\\u003c')}</script>\n</head>`);
