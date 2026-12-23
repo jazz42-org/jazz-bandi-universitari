@@ -34,6 +34,8 @@ server {
     add_header Cache-Control "no-cache";   # il browser richiede sempre se c'è una versione nuova
     add_header X-Content-Type-Options nosniff;
     add_header Strict-Transport-Security "max-age=31536000";   # solo https per un anno, sottodomini esclusi
+    # Tutto dal nostro dominio. Gli hash sono degli script scritti nella pagina: se ne cambi uno, prova-sito.js dice quello nuovo
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-sUzmcAHZA6n9Y1qOKYlmh8Atu7my0wCfVXBIWQtNk2U=' 'sha256-poFpsBCvkS5GyBgyJNRe2Nf/+qcDaEIqV9hKNAu1vl4='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
   }
   location / { return 404; }
 }
