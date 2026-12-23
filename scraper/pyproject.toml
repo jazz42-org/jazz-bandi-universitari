@@ -1,0 +1,16 @@
+# Pacchetti degli albi Python e dell'OCR. Le versioni esatte e gli hash stanno in uv.lock, che `uv run --locked` verifica
+# (`uv run --with-requirements` invece ignora gli hash). Per aggiornarle: uv lock --upgrade --project scraper, poi i test.
+[project]
+name = "jazzbando-scraper"
+version = "1.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "scrapling[fetchers]==0.5.4",
+  "tzdata==2026.6",
+  "pymupdf==2.3",
+  "rapidocr-onnxruntime==1.4.4",
+]
+
+[tool.uv]
+package = false
+no-build = true

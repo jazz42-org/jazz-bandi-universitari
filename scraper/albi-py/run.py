@@ -1,6 +1,6 @@
 """Albi d'ateneo in Python con Scrapling: girano solo sul PC (non in n8n) e arrivano a n8n con `aggiorna.js --invia`.
 
-Uso:  uv run --no-project --with "scrapling[fetchers]" --with tzdata python scraper/albi-py/run.py [slug ...]
+Uso:  uv run --project scraper --locked python scraper/albi-py/run.py [slug ...]
 Ogni <slug>.py in questa cartella definisce:
     SLUG = 'unina2'                 # minuscole, cifre e trattini; diverso dagli albi JS in scraper/albi/
     ENTE = 'Università della Campania Luigi Vanvitelli'   # nome come in core.js ATENEI

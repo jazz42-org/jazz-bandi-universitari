@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const core = require('./core');
+const { UV } = require('./albi-python');
 
 global.window = global.window || {};
 require('../data/riferimenti.js');
@@ -87,7 +88,7 @@ for riga in sys.stdin:
 function ocrLocale(lotto) {
   if (!lotto.length) return {};
   const input = lotto.map(x => JSON.stringify({ id: x.id, pdf: x.buf.toString('base64') })).join('\n') + '\n';
-  const r = require('child_process').spawnSync('uv', ['run', '--no-project', '--quiet', '--with', 'pymupdf', '--with', 'rapidocr-onnxruntime', 'python', '-c', OCR_PY], { input, maxBuffer: 200e6, timeout: 90 * 60000 });
+  const r = require('child_process').spawnSync('uv', [...UV, '-c', OCR_PY], { input, maxBuffer: 200e6, timeout: 90 * 60000 });
   if (r.error || r.status !== 0) { console.error('OCR locale non riuscito:', (r.error?.message || r.stderr?.toString() || '').slice(0, 300)); return {}; }
   const out = {};
   for (const riga of r.stdout.toString('utf8').split('\n')) if (riga.trim()) { try { const j = JSON.parse(riga); if (j.testo) out[j.id] = j.testo; } catch { /* avvisi di python */ } }
