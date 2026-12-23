@@ -101,4 +101,28 @@ assert.strictEqual(c.tipo('affidamento incarico di insegnamento'), 'Docenza a co
   const tutti = [...require('./albi').ALBI.map(a => a.slug), ...py];
   for (const a of tutti) for (const b of tutti) assert.ok(a === b || !b.startsWith(a + '-'), 'slug in conflitto: ' + a + ' / ' + b);
 }
+// nomi dei docenti: via dalla copia pubblica; restano premi intitolati, decreti rettorali (DR) e il resto del titolo
+{
+  const { senzaNomi, bandoSenzaNomi } = require('./senza-nomi');
+  for (const [prima, dopo] of [
+    ['Borsa n. 23/2026 - resp. prof. Rossi', 'Borsa n. 23/2026'],
+    ['Incarico - Responsabile Scientifico Andrea Verdi', 'Incarico'],
+    ['Bando (Resp. Prof.ssa A. Bianchi e Prof.ssa L. De Rossi) 2026', 'Bando 2026'],
+    ['Prof. Mario ROSSI Borsa di Ricerca', 'Borsa di Ricerca'],
+    ['Resp.: Proff. Mario Rossi, Luca Verdi e Anna Bianchi (Bari)', 'Resp.: (Bari)'],
+    ['Premio di laurea prof. mario rossi 2026-27', 'Premio di laurea prof. mario rossi 2026-27'],
+    ['Borsa in memoria della dott.ssa Anna Bianchi', 'Borsa in memoria della dott.ssa Anna Bianchi'],
+    ['DR indizione procedura selezione', 'DR indizione procedura selezione'],
+    ['Responsabile scientifico del Dipartimento "Enzo Ferrari" di Modena', 'Responsabile scientifico del Dipartimento "Enzo Ferrari" di Modena'],
+  ]) assert.strictEqual(senzaNomi(prima), dopo);
+  assert.deepStrictEqual(bandoSenzaNomi({ id: 'a', url: 'u', titolo: 'Prof. Rossi', tipo: 'Altro', dipartimento: null }), { id: 'a', url: 'u', titolo: 'Altro', tipo: 'Altro', dipartimento: null });
+  // la copia nel repo è già pulita
+  for (const b of require('../data/bandi.json').bandi) assert.deepStrictEqual(bandoSenzaNomi(b), b, b.id);
+}
+// pacchetti Python: ognuno con versione e hash, e uv che si ferma se il lock non coincide
+{
+  const lock = fs.readFileSync(__dirname + '/uv.lock', 'utf8').split('[[package]]').slice(1).filter(p => !/source = \{ virtual/.test(p));
+  assert.ok(lock.length > 40 && lock.every(p => /hash = "sha256:[0-9a-f]{64}"/.test(p) && (p.match(/url = /g) || []).length === (p.match(/hash = /g) || []).length));
+  assert.ok(require('./albi-python').UV.includes('--locked'));
+}
 console.log('ok: tutti i controlli passati');

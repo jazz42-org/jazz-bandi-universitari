@@ -8,6 +8,7 @@ const { ALBI } = require('./albi');
 const { arricchisci, applica } = require('./arricchisci');
 const c = require('./core');
 const { verifica } = require('./doppioni');
+const { bandoSenzaNomi } = require('./senza-nomi');
 // --pdf N: quanti bandi nuovi leggere dal PDF in questo giro (default 300)
 const MAX_PDF = process.argv.includes('--pdf') ? +process.argv[process.argv.indexOf('--pdf') + 1] : 300; // --pdf 0 = non leggere PDF
 
@@ -42,8 +43,8 @@ async function get(url, opt = {}) {
   out.bandi = c.deduplica(out.bandi, uguali);
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
-  // la copia su GitHub non porta dati di persone (referente, email, descrizione che li cita): restano solo nei dati serviti da n8n
-  const copia = JSON.stringify({ ...out, bandi: out.bandi.map(({ referente, contatto, descrizione, ...b }) => b) });
+  // la copia su GitHub non porta dati di persone (referente, email, descrizione che li cita, nomi nei titoli): restano solo nei dati serviti da n8n
+  const copia = JSON.stringify({ ...out, bandi: out.bandi.map(({ referente, contatto, descrizione, ...b }) => bandoSenzaNomi(b)) });
   fs.writeFileSync(path.join(dir, 'bandi.json'), copia);
   fs.writeFileSync(path.join(dir, 'bandi.js'), 'window.JAZZBANDO_SNAPSHOT=' + copia + ';\n');
   console.log(out.oggi, 'bandi attivi:', out.bandi.length, JSON.stringify(out.fonti));

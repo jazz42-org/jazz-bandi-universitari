@@ -7,13 +7,10 @@ globalThis.window = globalThis;
 require('./data/riferimenti.js');
 const { ENTI, RIF, esc, norm, oggi, dataIt, numero, prepara, rigaLink } = require('./comune.js');
 const taglia = (s, n) => s.length <= n ? s : s.slice(0, n + 1).replace(/[\s,;:(–-]+\S*$/, '') + '…'; // come in jazz-concorsi/lib.js
-const guide = require('./guide.js');
+const guide = require('./guide.js'), { bandoSenzaNomi } = require('./scraper/senza-nomi');
 const BASE = 'https://jazz42.org/bandi/', PER_PAGINA = 100;
 const dati = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-// Molti titoli citano il docente responsabile: nelle pagine che i motori di ricerca conservano il nome non entra.
-// shortcut: si riconosce solo un nome preceduto da prof., dott. o dr.; uno scritto senza titolo può sfuggire.
-const senzaNomi = t => t.replace(/[\s,;(–-]*(?:(?:resp|responsabile|referente|tutor|supervisore|titolare|docente)\.?\s+(?:scientific[oa]\s+)?:?\s*)?(?<![\p{L}])(?:prof|dott|dr)(?:\.?\s?(?:ssa|ri)\b)?(?:\.\s*|\s+)(?:\p{L}\.\s*)*[\p{L}'’]+(?:\s+[\p{L}'’]+){0,3}\)?/giu, ' ').replace(/\s+/g, ' ').trim();
-const bandi = prepara(dati.bandi || []).map(b => ({ ...b, titolo: senzaNomi(b.titolo) || b.tipo })).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
+const bandi = prepara(dati.bandi || []).map(bandoSenzaNomi).sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 if (bandi.length < 200) throw Error(`Solo ${bandi.length} bandi aperti: il sito non si tocca`);
 
 const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
