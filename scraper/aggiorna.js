@@ -41,6 +41,7 @@ async function get(url, opt = {}) {
   out.bandi = c.deduplica(out.bandi);
   const uguali = await verifica(out.bandi, { UA, dettaglio: process.argv.includes('--dettaglio') });
   out.bandi = c.deduplica(out.bandi, uguali);
+  out.bandi = c.assorbiEJM(out.bandi); // gli annunci EconJobMarket già presenti da altre fonti diventano un link in più
   const dir = path.join(__dirname, '..', 'data');
   fs.mkdirSync(dir, { recursive: true });
   // la copia su GitHub non porta dati di persone (referente, email, descrizione che li cita, nomi nei titoli): restano solo nei dati serviti da n8n

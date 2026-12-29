@@ -125,4 +125,17 @@ assert.strictEqual(c.tipo('affidamento incarico di insegnamento'), 'Docenza a co
   assert.ok(lock.length > 40 && lock.every(p => /hash = "sha256:[0-9a-f]{64}"/.test(p) && (p.match(/url = /g) || []).length === (p.match(/hash = /g) || []).length));
   assert.ok(require('./albi-python').UV.includes('--locked'));
 }
+// EconJobMarket: un annuncio già presente da altra fonte diventa un link del gemello; uno nuovo resta
+{
+  const { assorbiEJM } = require('./core');
+  const b = (id, titolo, tipo, scadenza, fonte = 'Albo') => ({ id, titolo, tipo, scadenza, fonte, ateneo: 'Università Bocconi', ssd: [], url: 'https://x/' + id });
+  const r = assorbiEJM([
+    b('albo-bocconi-1', 'Ricercatore post-doc – IGIER 1 Position available', 'Contratto di ricerca', '2027-01-30'),
+    b('albo-ejm-1', '1 Post-Doc Researcher - Bocconi University - IGIER Research Center', 'Post-doc', '2027-01-30', 'EconJobMarket'),
+    b('albo-ejm-2', 'Post-Doc Researcher in Environmental & Behavioral Economics', 'Post-doc', '2027-01-30', 'EconJobMarket'),
+    b('albo-ejm-3', 'Assistant Professor - IGIER', 'Ricercatore (RTT/RTD)', '2027-01-30', 'EconJobMarket'),
+  ]);
+  assert.deepStrictEqual(r.map(x => x.id), ['albo-bocconi-1', 'albo-ejm-2', 'albo-ejm-3']);
+  assert.strictEqual(r[0].altriLink[0].url, 'https://x/albo-ejm-1');
+}
 console.log('ok: tutti i controlli passati');

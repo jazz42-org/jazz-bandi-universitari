@@ -395,6 +395,30 @@ function deduplica(lista, uguali = {}) {
   return out;
 }
 
+// EconJobMarket ripubblica in inglese bandi che spesso abbiamo già dall'albo, da PICA o da bandiuniversita.it,
+// con un altro tipo ("Post-doc" dove l'albo scrive "Contratto di ricerca"), quindi deduplica() non li vede.
+// Un annuncio EJM è un doppione se un bando di altra fonte ha lo stesso ateneo, scadenza entro 3 giorni,
+// tipo compatibile e almeno una parola distintiva in comune (centro, dipartimento, tema). Il link EJM passa al gemello.
+const TIPI_VICINI = [['Post-doc', 'Contratto di ricerca', 'Incarico di ricerca', 'Assegno di ricerca', 'Borsa di ricerca'], ['Ricercatore (RTT/RTD)'], ['Professore']];
+const PAROLE_VUOTE = new Set('post postdoc postdoctoral researcher research researchers position positions available duration years year university universita universit bocconi luiss call expression interest department dept dipartimento with from that this ricercatore ricercatrice incarico contratto bando selezione pubblica scholar fellow fellowship assistant associate professor professore tenure track senior junior milano milan roma rome venice venezia italy italia center centre'.split(' '));
+const GENERICHE = new Set('economics economia economy management business sciences science decision studies'.split(' '));
+const parole = s => new Set(norm(s).split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !PAROLE_VUOTE.has(w)));
+// le parole generiche (economics, management) contano solo se il titolo EJM non ne ha di più specifiche
+const distintive = p => { const d = [...p].filter(w => !GENERICHE.has(w)); return new Set(d.length ? d : p); };
+function assorbiEJM(lista) {
+  const altri = lista.filter(b => !String(b.id).startsWith('albo-ejm-'));
+  const vicini = (x, y) => TIPI_VICINI.some(g => g.includes(x) && g.includes(y));
+  return lista.filter(b => {
+    if (!String(b.id).startsWith('albo-ejm-')) return true;
+    const mie = distintive(parole(b.titolo + ' ' + (b.dipartimento || '')));
+    const gemello = altri.find(o => o.ateneo === b.ateneo && Math.abs(Date.parse(o.scadenza) - Date.parse(b.scadenza)) <= 3 * 864e5 && vicini(o.tipo, b.tipo)
+      && [...parole(o.titolo + ' ' + (o.dipartimento || ''))].some(w => mie.has(w)));
+    if (!gemello) return true;
+    gemello.altriLink = [...(gemello.altriLink || []), { fonte: b.fonte, url: b.url }];
+    return false;
+  });
+}
+
 // Possibili doppioni da aprire: fonti diverse, stesso ateneo, scadenza e tipo, almeno uno senza SSD.
 function candidati(lista) {
   const gruppi = new Map();
@@ -435,4 +459,4 @@ async function raccogli(get, { fonti = ['MUR', 'bandiuniversita.it', 'PICA'], ca
   return { aggiornato: new Date().toISOString(), oggi, fonti: stato, bandi };
 }
 
-if (typeof module !== 'undefined') module.exports = { decodifica, pulisciNome, raccogli, soloAttivi, oggiRoma, deduplica, candidati, bando, parseListaMUR, parseDettaglioMUR, parsePICA, ateneo, tipo, settori, area, dipartimento, referente, REGIONI, TIPI, AREE, PICA };
+if (typeof module !== 'undefined') module.exports = { decodifica, pulisciNome, raccogli, soloAttivi, oggiRoma, deduplica, assorbiEJM, candidati, bando, parseListaMUR, parseDettaglioMUR, parsePICA, ateneo, tipo, settori, area, dipartimento, referente, REGIONI, TIPI, AREE, PICA };

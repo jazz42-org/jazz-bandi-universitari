@@ -32,4 +32,13 @@ Il giro giornaliero gira su due server: n8n (Hostinger) e una VPS Oracle in Ital
 | Università Roma Tre | n8n e VPS Oracle (403) | PC | 2026-12-16 |
 | Università di Cassino e del Lazio Meridionale | VPS Oracle (pagina senza l'elenco dei concorsi) | PC | 2026-12-16 |
 
+## Portali di annunci esclusi
+
+| Portale | Motivo | Verificato il |
+|---|---|---|
+| AcademicPositions (academicpositions.com) | pagina di verifica Cloudflare («Just a moment», HTTP 403) anche sugli elenchi per paese | 2026-12-29 |
+| EURAXESS (euraxess.ec.europa.eu) | le offerte si elencano solo dalla ricerca con parametri, che il robots.txt vieta (`Disallow: /*?`); nessun feed o API pubblica | 2026-12-29 |
+
+EconJobMarket invece pubblica un feed JSON aperto ed è una fonte (`scraper/albi/ejm.js`).
+
 Se un ateneo toglie la protezione o pubblica i bandi in un formato aperto (API, feed RSS), si può aggiungere un albo in `scraper/albi/` (JavaScript) o `scraper/albi-py/` (Python con Scrapling).
