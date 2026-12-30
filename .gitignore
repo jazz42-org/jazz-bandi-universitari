@@ -11,3 +11,5 @@ scraper/albi-py/.cache-scadenze.json
 scraper/.cache-doppioni.json
 sito/
 scraper/.venv/
+.env.*
+*.log
