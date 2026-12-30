@@ -31,10 +31,40 @@ function linkPdf(html, base) {
   try { return new URL(h, base).href; } catch { return null; }
 }
 
+// Si scaricano solo pagine pubbliche: http(s), niente indirizzi interni (nemmeno dopo un rimando), niente file enormi.
+const MAX_BYTE = 40 * 1024 * 1024;
+const ipInterno = ip => {
+  const v = String(ip).toLowerCase().replace(/^\[|\]$/g, '').replace(/^::ffff:(?=\d+\.)/, '');
+  if (v.includes(':')) return v === '::' || v === '::1' || v.startsWith('::ffff:') || v.startsWith('64:ff9b:') || /^(f[cd]|fe[89ab])/.test(v);
+  const [a, b] = v.split('.').map(Number);
+  return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+};
+async function indirizzoPermesso(url, risolvi = h => require('dns').promises.lookup(h, { all: true })) {
+  let u;
+  try { u = new URL(url); } catch { return false; }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) return false;
+  const host = u.hostname.replace(/^\[|\]$/g, '');
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || host.endsWith('.local')) return false;
+  if (require('net').isIP(host)) return !ipInterno(host);
+  try { const ind = await risolvi(host); return ind.length > 0 && ind.every(x => !ipInterno(x.address)); } catch { return false; }
+}
+
 async function scarica(url, UA) {
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(45000) });
+  let r;
+  for (let salti = 0; ; salti++) {
+    if (!(await indirizzoPermesso(url))) throw new Error('indirizzo non ammesso');
+    r = await fetch(url, { headers: UA, redirect: 'manual', signal: AbortSignal.timeout(45000) });
+    const dove = r.status >= 300 && r.status < 400 && r.headers.get('location');
+    if (!dove) break;
+    if (salti >= 5) throw new Error('troppi rimandi');
+    url = new URL(dove, url).href;
+  }
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const buf = Buffer.from(await r.arrayBuffer());
+  if (Number(r.headers.get('content-length')) > MAX_BYTE) throw new Error('file troppo grande');
+  const pezzi = [];
+  let tot = 0;
+  for await (const p of r.body) { tot += p.length; if (tot > MAX_BYTE) throw new Error('file troppo grande'); pezzi.push(p); }
+  const buf = Buffer.concat(pezzi);
   const pdf = /pdf/i.test(r.headers.get('content-type') || '') || buf.subarray(0, 5).toString() === '%PDF-';
   return { buf, pdf };
 }
@@ -158,4 +188,4 @@ function applica(bandi, cache) {
   return bandi;
 }
 
-module.exports = { arricchisci, applica, linkPdf, estrai, creditiFirecrawl, scarica, pdfTesto, testoHtml, ocrLocale };
+module.exports = { arricchisci, applica, linkPdf, estrai, creditiFirecrawl, scarica, indirizzoPermesso, pdfTesto, testoHtml, ocrLocale };

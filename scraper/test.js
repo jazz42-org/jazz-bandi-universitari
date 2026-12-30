@@ -146,4 +146,31 @@ assert.strictEqual(c.tipo('affidamento incarico di insegnamento'), 'Docenza a co
   assert.deepStrictEqual(r.map(x => x.id), ['albo-bocconi-1', 'albo-ejm-2', 'albo-ejm-3']);
   assert.strictEqual(r[0].altriLink[0].url, 'https://x/albo-ejm-1');
 }
+// lo scraper scarica solo indirizzi pubblici http(s)
+(async () => {
+  const { indirizzoPermesso } = require('./arricchisci');
+  const dns = ip => async () => [{ address: ip }];
+  for (const u of ['file:///etc/passwd', 'javascript:alert(1)', 'ftp://esempio.it/a', 'http://localhost/a', 'http://127.0.0.1/a', 'http://10.1.2.3/a', 'http://169.254.169.254/a', 'http://192.168.1.1/a', 'http://[::1]/a', 'http://[::ffff:127.0.0.1]/a', 'https://u:p@esempio.it/a', 'non un indirizzo'])
+    assert.strictEqual(await indirizzoPermesso(u, dns('93.184.216.34')), false, u);
+  assert.strictEqual(await indirizzoPermesso('https://esempio.it/bando.pdf', dns('10.0.0.5')), false, 'nome che porta a un indirizzo interno');
+  assert.strictEqual(await indirizzoPermesso('https://esempio.it/bando.pdf', dns('93.184.216.34')), true);
+  assert.strictEqual(await indirizzoPermesso('http://93.184.216.34/bando.pdf'), true);
+})().catch(e => { console.error(e); process.exit(1); });
+// ...nemmeno seguendo un rimando, e mai un file enorme
+(async () => {
+  const { scarica } = require('./arricchisci'), vera = globalThis.fetch, viste = [];
+  const con = risposta => { globalThis.fetch = async u => { viste.push(u); return risposta(u); }; };
+  try {
+    con(() => new Response(null, { status: 302, headers: { location: 'http://127.0.0.1/a' } }));
+    await assert.rejects(scarica('http://93.184.216.34/a', {}), /non ammesso/);
+    assert.deepStrictEqual(viste, ['http://93.184.216.34/a']);
+    con(() => new Response('x', { headers: { 'content-length': '999999999' } }));
+    await assert.rejects(scarica('http://93.184.216.34/a', {}), /troppo grande/);
+    const mega = new Uint8Array(1 << 20);
+    con(() => new Response(new ReadableStream({ pull(c) { c.enqueue(mega); } })));
+    await assert.rejects(scarica('http://93.184.216.34/a', {}), /troppo grande/, 'anche senza misura dichiarata');
+    con(u => u.endsWith('/b') ? new Response('%PDF-1') : new Response(null, { status: 301, headers: { location: '/b' } }));
+    assert.strictEqual((await scarica('http://93.184.216.34/a', {})).pdf, true);
+  } finally { globalThis.fetch = vera; }
+})().catch(e => { console.error(e); process.exit(1); });
 console.log('ok: tutti i controlli passati');
