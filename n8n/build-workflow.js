@@ -91,7 +91,8 @@ sd.fonti = { ...(sd.fonti || {}), PICA: { ok: pica.length > 0, bandi: pica.lengt
 sd.bandi = [...(sd.bandi || []).filter(b => b.fonte !== 'PICA'), ...pica].sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 return [{ json: { ok: true, ricevuti: body.bandi.length, salvati: pica.length } }];`;
 
-const auth = CRED ? { authentication: 'headerAuth' } : {};
+// I webhook che scrivono chiedono sempre il token: senza JAZZBANDO_CRED_ID la credenziale si sceglie a mano dopo l'import, ma il webhook non resta aperto.
+const auth = { authentication: 'headerAuth' };
 const wh = (id, name, method, p, mode, pos, protetto) => ({
   id, name, type: 'n8n-nodes-base.webhook', typeVersion: 2, position: pos,
   parameters: { httpMethod: method, path: p, responseMode: mode, ...(protetto ? auth : {}), options: { allowedOrigins: '*' } },

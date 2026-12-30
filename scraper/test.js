@@ -173,4 +173,17 @@ assert.strictEqual(c.tipo('affidamento incarico di insegnamento'), 'Docenza a co
     assert.strictEqual((await scarica('http://93.184.216.34/a', {})).pdf, true);
   } finally { globalThis.fetch = vera; }
 })().catch(e => { console.error(e); process.exit(1); });
+// n8n: i webhook che scrivono chiedono il token anche quando il flusso si genera senza l'id della credenziale
+{
+  const scrivi = fs.writeFileSync, id = process.env.JAZZBANDO_CRED_ID;
+  let flusso;
+  delete process.env.JAZZBANDO_CRED_ID;
+  fs.writeFileSync = (_, testo) => { flusso = JSON.parse(testo); }; // il file nel repo non si tocca
+  try { require('../n8n/build-workflow'); } finally { fs.writeFileSync = scrivi; if (id) process.env.JAZZBANDO_CRED_ID = id; }
+  for (const w of [flusso, require('../n8n/workflow.json')]) {
+    const aperti = w.nodes.filter(n => n.type.endsWith('.webhook') && n.parameters.authentication !== 'headerAuth').map(n => n.name);
+    assert.deepStrictEqual(aperti, ['Webhook bandi']);
+  }
+  for (const n of flusso.nodes.filter(n => n.parameters.jsCode)) new Function('return async () => {' + n.parameters.jsCode + '\n}'); // il codice si legge senza errori
+}
 console.log('ok: tutti i controlli passati');
