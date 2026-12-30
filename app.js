@@ -253,7 +253,7 @@ function disegnaElenco() {
     <li><button type="button" class="riga" data-id="${esc(b.id)}" ${b.id === stato.aperto ? 'aria-current="true"' : ''}>
       ${timbro(b)}
       <span class="riga-testo">
-        <span class="titolo">${evidenzia(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${dataIt(b.scadenza)}</span></span>
+        <span class="titolo">${evidenzia(b.titolo)}<span class="vh">, ${scadeTesto(b)}, il ${esc(dataIt(b.scadenza))}</span></span>
         <span class="dove">${evidenzia(b.ateneo)}${b.dipartimento ? ', ' + evidenzia(b.dipartimento) : ''}</span>
         <span class="protocollo">${protocollo(b)}${b.pubblicato ? `, <span style="white-space:nowrap">affisso il ${esc(dataIt(b.pubblicato))}</span>` : ''}</span>
         <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta regione">${esc(b.regione)}</span>` : ''}${(b.ssd || []).slice(0, 2).map(s => `<span class="etichetta">${esc(s)}</span>`).join('')}</span>
@@ -279,7 +279,7 @@ function disegnaDettaglio() {
     <div class="dett-testa"><span>${protocollo(b)}</span><button type="button" class="chiudi" data-chiudi>${ICONE.chiudi} Chiudi</button></div>
     <div class="dett-corpo">
       <h2 id="dett-titolo">${evidenzia(b.titolo)}</h2>
-      <div class="dett-timbro">${timbro(b)}<p><strong>${g === 0 ? 'Scade oggi' : `Scade il ${dataIt(b.scadenza)}`}${b.ora ? ' alle ' + esc(b.ora) : ''}</strong>${g > 1 ? `mancano ${g} giorni` : g === 1 ? 'manca 1 giorno' : 'ultimo giorno utile'}</p></div>
+      <div class="dett-timbro">${timbro(b)}<p><strong>${g === 0 ? 'Scade oggi' : `Scade il ${esc(dataIt(b.scadenza))}`}${b.ora ? ' alle ' + esc(b.ora) : ''}</strong>${g > 1 ? `mancano ${g} giorni` : g === 1 ? 'manca 1 giorno' : 'ultimo giorno utile'}</p></div>
       <div class="azioni">
         ${url ? `<a class="primario" href="${esc(url)}" target="_blank" rel="noopener">Vai al bando ufficiale ${ICONE.esterno}</a>` : ''}
         ${fonte && fonte !== url ? `<a class="secondario" href="${esc(fonte)}" target="_blank" rel="noopener">Scheda su ${esc(b.fonte)} ${ICONE.esterno}</a>` : ''}

@@ -41,7 +41,7 @@ const sd = $getWorkflowStaticData('global');
 const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
 const ex = sd.extra || {};
 // completa con le letture dei PDF senza sovrascrivere i dati della fonte
-const bandi = (sd.bandi || []).filter(b => b.scadenza >= oggi).map(b => { const e = ex[b.id]; if (!e) return b; return { ...b, tipo: b.tipo === 'Altro' && e.tipo ? e.tipo : b.tipo, ssd: (b.ssd || []).length ? b.ssd : (e.ssd || []), dipartimento: b.dipartimento || e.dipartimento, area: b.area || e.area }; });
+const bandi = (sd.bandi || []).filter(b => typeof b.scadenza === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(b.scadenza) && b.scadenza >= oggi).map(b => { const e = ex[b.id]; if (!e) return b; return { ...b, tipo: b.tipo === 'Altro' && e.tipo ? e.tipo : b.tipo, ssd: (b.ssd || []).length ? b.ssd : (e.ssd || []), dipartimento: b.dipartimento || e.dipartimento, area: b.area || e.area }; });
 return [{ json: { aggiornato: sd.aggiornato || null, oggi, fonti: sd.fonti || {}, totale: bandi.length, bandi } }];`;
 
 const ingestCode = `// Why Code: valida il payload esterno e lo scrive nello static data.

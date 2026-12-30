@@ -40,6 +40,14 @@ assert.strictEqual(p[0].tipo, 'Post-doc');
 
 // Scaduti fuori: il 14 dicembre sparisce il 15.
 assert.deepStrictEqual(c.soloAttivi([{ scadenza: '2026-12-14' }, { scadenza: '2026-12-15' }], '2026-12-15'), [{ scadenza: '2026-12-15' }]);
+// la scadenza dev'essere una data AAAA-MM-GG: tutto il resto si scarta, anche se "viene dopo" oggi nel confronto tra testi
+assert.deepStrictEqual(c.soloAttivi([{ scadenza: '<b>x</b>' }, { scadenza: ['2099-01-01'] }, { scadenza: '2099-01-01x' }, { scadenza: '2099-01-01' }], '2026-12-15'), [{ scadenza: '2099-01-01' }]);
+(async () => {
+  const post = scad => ({ acf: { data_scadenza: scad }, title: { rendered: 'Bando di prova' }, link: 'https://www.bandiuniversita.it/prova/', id: 1 });
+  const get = async u => u.includes('bandiuniversita') && u.includes('page=1') ? [post(['<i>', '', '', '', '', '', '', '']), post('<i>xxxxx')] : [];
+  const r = await c.raccogli(get, { fonti: ['bandiuniversita.it'] });
+  assert.ok(r.bandi.every(b => /^\d{4}-\d{2}-\d{2}$/.test(b.scadenza)), 'una scadenza che non è una data non entra nei bandi');
+})().catch(e => { console.error(e); process.exit(1); });
 
 assert.strictEqual(c.bando({titolo:'x', ente:'unibo', dipartimento:'DIPARTIMENTO DI CHIMICA E BIOLOGIA', scadenza:'2027-01-01'}).dipartimento, 'Dipartimento di Chimica e Biologia');
 assert.strictEqual(c.bando({titolo:'CONCORSO A N. 1 CONTRATTO DI RICERCA, SSD IINF-05/A, UNIVERSITÀ "LUIGI BOCCONI" DI MILANO', ente:'unibo', scadenza:'2027-01-01'}).titolo, 'Concorso a n. 1 contratto di ricerca, SSD IINF-05/A, università "Luigi Bocconi" di Milano');

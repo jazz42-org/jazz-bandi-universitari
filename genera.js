@@ -72,7 +72,7 @@ for (const [k, [, lista]] of Object.entries(GRUPPI)) for (const g of lista) {
 <header class="testata"><div class="testata-dentro una"><div>
   ${briciole}
   <h1 class="titolo-vista">${esc(g.titolo)}</h1>
-  <p class="stato-dati"><strong>${n ? quanti(n) : 'Nessun bando aperto adesso'}</strong>${n > 1 ? ', dal più vicino alla scadenza' : ''}. Aggiornato il ${dataIt(dati.aggiornato.slice(0, 10))}.${primi ? ` I più numerosi: ${esc(primi)}.` : ''}${k === 'area' ? ' Molti bandi non indicano l’area e qui non ci sono.' : ''}</p>
+  <p class="stato-dati"><strong>${n ? quanti(n) : 'Nessun bando aperto adesso'}</strong>${n > 1 ? ', dal più vicino alla scadenza' : ''}. Aggiornato il ${esc(dataIt(dati.aggiornato.slice(0, 10)))}.${primi ? ` I più numerosi: ${esc(primi)}.` : ''}${k === 'area' ? ' Molti bandi non indicano l’area e qui non ci sono.' : ''}</p>
   <a class="primario invito" href="${su}inizia/">Trova quelli per te</a>
 </div></div></header>
 <div class="corpo una">

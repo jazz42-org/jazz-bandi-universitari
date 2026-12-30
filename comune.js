@@ -23,7 +23,7 @@ const paroleDip = s => norm(s).split(/[^a-z0-9]+/).filter(w => w.length > 1 && !
 // ---------- Dati ----------
 function prepara(lista) {
   return lista
-    .filter(b => b.scadenza && b.scadenza >= oggi) // gli scaduti non si mostrano mai
+    .filter(b => typeof b.scadenza === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.scadenza) && b.scadenza >= oggi) // gli scaduti non si mostrano mai; la data dev'essere una data
     .map(b => {
       const gsd = new Set((`${b.titolo} ${b.descrizione || ''}`.match(/\b\d{2}\/[A-Z]{4}-\d{2}\b/g) || []).filter(g => RIF.gsd[g]));
       // settori vecchi (es. SECS-P/01) tradotti nei nuovi: così il bando compare nei filtri GSD e SSD
@@ -40,13 +40,13 @@ function prepara(lista) {
 function timbro(b) {
   const g = giorni(b.scadenza);
   const testo = g === 0 ? '<b>oggi</b>' : g === 1 ? '<b>1</b><small>giorno</small>' : `<b>${g}</b><small>giorni</small>`;
-  return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${dataIt(b.scadenza)}</small></span>`;
+  return `<span class="timbro${g <= 7 ? ' urgente' : ''}" aria-hidden="true">${testo}<small class="data">${esc(dataIt(b.scadenza))}</small></span>`;
 }
 
 // Una riga che porta al dettaglio nella ricerca: la usano il quiz e le pagine generate
 const rigaLink = (b, casa, motivo = '') => `<li>${motivo ? `<span class="motivo">${esc(motivo)}</span>` : ''}<a class="riga" href="${casa}#bando=${encodeURIComponent(b.id)}" data-id="${esc(b.id)}" data-scade="${esc(b.scadenza)}">
   ${timbro(b)}
-  <span class="riga-testo"><span class="titolo">${esc(b.titolo)}<span class="vh">, scade il ${dataIt(b.scadenza)}</span></span>
+  <span class="riga-testo"><span class="titolo">${esc(b.titolo)}<span class="vh">, scade il ${esc(dataIt(b.scadenza))}</span></span>
   <span class="dove">${esc(b.ateneo)}${b.dipartimento ? ', ' + esc(b.dipartimento) : ''}</span>
   <span class="etichette"><span class="etichetta tipo">${esc(b.tipo)}</span>${b.regione !== ENTI ? `<span class="etichetta regione">${esc(b.regione)}</span>` : ''}</span></span></a></li>`;
 

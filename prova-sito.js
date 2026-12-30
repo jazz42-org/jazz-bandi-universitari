@@ -12,6 +12,11 @@ eq(q({ giorni: 5 }, { tempo: 7 }), null); eq(q({ giorni: 7 }, { tempo: 7 }), [])
 eq(q({ area: 'A' }, { aree: ['B'] }), null); eq(q({ area: 'A' }, { aree: ['A', 'B'] }), []); eq(q({}, { aree: ['A'] }), ['area non indicata']); eq(q({ stimate: ['B'] }, { aree: ['A'] }), ['area non indicata']);
 eq(q({}, { regioni: ['Veneto'] }), null); eq(q({ regioneNota: false }, { regioni: ['Veneto'] }), ['sede']); eq(q({}, { regioni: ['Veneto', 'Lazio'] }), []);
 
+// Scadenza: passa solo una data AAAA-MM-GG, e nella pagina si scrive come testo
+const C = require('./comune.js');
+eq(C.prepara([{ id: 'a', titolo: 'A', scadenza: '<b>x</b>' }, { id: 'b', titolo: 'B', scadenza: ['2099-01-01'] }, { id: 'c', titolo: 'C', scadenza: '2099-01-01' }]).map(b => b.id), ['c']);
+assert(!C.rigaLink({ id: 'a', titolo: 'A', scadenza: '<b>x' }, './').includes('<b>x'));
+
 // Pagine generate: niente referenti né contatti, link interni che esistono, niente codice dai titoli
 const cartella = fs.mkdtempSync(path.join(os.tmpdir(), 'bandi-')), file = path.join(cartella, 'dati.json'), sito = path.join(cartella, 'sito');
 const uno = i => ({ id: 'x-' + i, titolo: `Bando ${i} <script>alert(1)</script>, resp. scientifico Prof.ssa M. NOMEDOCENTE`, ateneo: 'Università di Prova', tipo: tipi[i % tipi.length], regione: i % 9 ? 'Lazio' : null, scadenza: '2099-01-01', referente: 'NOMESEGRETO', contatto: 'segreto@prova.it', descrizione: 'DESCRIZIONESEGRETA', fonte: 'MUR' });

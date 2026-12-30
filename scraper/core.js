@@ -339,7 +339,7 @@ async function fonteBandiUniversita(get, oggi) {
     if (!Array.isArray(lista) || !lista.length) break;
     for (const x of lista) {
       const scad = x.acf?.data_scadenza;
-      if (!scad || scad.length !== 8) continue;
+      if (typeof scad !== 'string' || !/^\d{8}$/.test(scad)) continue; // solo AAAAMMGG: niente altro passa come data
       const scadenza = `${scad.slice(0, 4)}-${scad.slice(4, 6)}-${scad.slice(6, 8)}`;
       if (scadenza < oggi) continue;
       const termini = (x._embedded?.['wp:term'] || []).flat();
@@ -432,7 +432,8 @@ function candidati(lista) {
 }
 
 // Toglie i bandi scaduti: resta solo ciò che scade oggi o dopo (ora di Roma).
-const soloAttivi = (lista, oggi = oggiRoma()) => lista.filter(b => b.scadenza && b.scadenza >= oggi);
+const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+const soloAttivi = (lista, oggi = oggiRoma()) => lista.filter(b => typeof b.scadenza === 'string' && DATA_ISO.test(b.scadenza) && b.scadenza >= oggi);
 
 // fonti: quali raccogliere. cache: oggetto persistente per i dettagli MUR.
 async function raccogli(get, { fonti = ['MUR', 'bandiuniversita.it', 'PICA'], cache = {}, maxDettagli = 400, codiciPICA, albi = [] } = {}) {
