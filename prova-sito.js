@@ -23,6 +23,8 @@ const uno = i => ({ id: 'x-' + i, titolo: `Bando ${i} <script>alert(1)</script>,
 const genera = bandi => { fs.writeFileSync(file, JSON.stringify({ aggiornato: '2026-12-20T09:00:00Z', bandi })); execFileSync(process.execPath, [path.join(__dirname, 'genera.js'), file, sito], { stdio: 'pipe' }); };
 genera(Array.from({ length: 300 }, (_, i) => uno(i)));
 const csp = fs.readFileSync(path.join(__dirname, 'pubblica/default.conf.template'), 'utf8').match(/Content-Security-Policy "([^"]+)"/)[1];
+// nginx: ogni blocco che risponde ha le sue intestazioni (add_header non si eredita)
+for (const blocco of fs.readFileSync(path.join(__dirname, 'pubblica/default.conf.template'), 'utf8').split(/\n  location /).filter(b => /proxy_pass |alias /.test(b))) for (const riga of ['X-Content-Type-Options nosniff', 'Referrer-Policy strict-origin-when-cross-origin']) assert(blocco.includes('add_header ' + riga + ';'), blocco.slice(0, 20) + ': manca ' + riga);
 const pagine = fs.readdirSync(sito, { recursive: true }).map(String).filter(f => f.endsWith('index.html')), titoli = new Set();
 for (const p of pagine) {
   const h = fs.readFileSync(path.join(sito, p), 'utf8');
